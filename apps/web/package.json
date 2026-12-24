@@ -2,7 +2,11 @@
   "name": "@kaho-game/web",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate --schema ../../apps/api/prisma/schema.prisma && next build",
+    "start": "next start"
+  },
   "dependencies": {
     "lucide-react": "^0.468.0",
     "next": "^15.5.3",
@@ -13,6 +17,7 @@
     "@types/node": "^22.15.30",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.7",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "prisma": "^6.15.0"
   }
 }

@@ -9,7 +9,7 @@ const schema = z.object({
   API_HOST: z.string().default('0.0.0.0'),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   DATABASE_URL: z.string().min(1),
-  REDIS_URL: z.string().default('redis://localhost:6379'),
+  REDIS_URL: z.string().url().optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must contain at least 32 characters.'),
   WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
   COOKIE_NAME: z.string().default('kaho_session'),
