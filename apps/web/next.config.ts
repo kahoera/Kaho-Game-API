@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The Vercel project root is apps/web, while API source and Prisma schema live in apps/api.
   outputFileTracingRoot: resolve(process.cwd(), '../..'),
+  // Fastify's inject dependency loads set-cookie-parser dynamically. Explicitly
+  // include it in the serverless function bundle; otherwise Vercel's tracer can
+  // omit the package even though it is installed in the workspace.
+  outputFileTracingIncludes: {
+    '/[...path]': [
+      '../../node_modules/set-cookie-parser/**/*',
+      '../../node_modules/light-my-request/**/*'
+    ]
+  },
   serverExternalPackages: [
     '@prisma/client',
     '@prisma/engines',
@@ -19,7 +28,9 @@ const nextConfig: NextConfig = {
     '@fastify/rate-limit',
     '@fastify/swagger',
     '@fastify/swagger-ui',
-    'ioredis'
+    'ioredis',
+    'light-my-request',
+    'set-cookie-parser'
   ],
   webpack(config) {
     // API source follows NodeNext and uses .js specifiers in TypeScript files.
