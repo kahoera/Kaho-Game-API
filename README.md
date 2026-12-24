@@ -22,9 +22,13 @@ The dashboard and API run in **one Next.js Vercel project**. A catch-all Next.js
 1. Import [kahoera/Kaho-Game-API](https://github.com/kahoera/Kaho-Game-API) into Vercel.
 2. Set **Root Directory** to `apps/web`.
 3. Keep **Include source files outside of the Root Directory in the Build Step** enabled (the API and Prisma schema are in `apps/api`).
-4. Install Command: `cd ../.. && npm install`
-5. Build Command: `cd ../.. && npm run build --workspace @kaho-game/web`
+4. The committed `apps/web/vercel.json` config runs the install from the monorepo root with `npm install --include=dev`, so TypeScript build dependencies are included.
+5. It also runs `npm run build --workspace @kaho-game/web` from the monorepo root.
 6. Keep the Output Directory on the Next.js default.
+
+If you manually override commands in the Vercel dashboard, use these exact values:
+- Install Command: `cd ../.. && npm install --include=dev`
+- Build Command: `cd ../.. && npm run build --workspace @kaho-game/web`
 
 ### Environment variables
 
