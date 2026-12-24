@@ -1,0 +1,1 @@
+Open-source multi-game REST API platform with Minecraft Java server and player lookups, secure API keys, daily quotas, a bilingual developer dashboard, admin controls, PostgreSQL, Redis caching and Docker self-hosting.
