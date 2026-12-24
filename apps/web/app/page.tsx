@@ -14,9 +14,7 @@ import {
   Globe2,
   KeyRound,
   Menu,
-  ShieldCheck,
-  X,
-  Zap
+  X
 } from "lucide-react";
 import { LanguageSwitch } from "@/components/language-switch";
 
