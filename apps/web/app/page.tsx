@@ -1,38 +1,237 @@
 "use client";
-import Link from 'next/link';
-import { useLanguage } from '@/components/providers';
-import { ArrowRight, ArrowUpRight, Check, Code2, Database, Gamepad2, Globe2, KeyRound, ShieldCheck, Zap } from 'lucide-react';
-import { LanguageSwitch } from '@/components/language-switch';
 
+import Link from "next/link";
+import { useState } from "react";
+import { useLanguage } from "@/components/providers";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Code2,
+  Database,
+  Gamepad2,
+  Github,
+  Globe2,
+  KeyRound,
+  Menu,
+  ShieldCheck,
+  X,
+  Zap
+} from "lucide-react";
+import { LanguageSwitch } from "@/components/language-switch";
 
 export default function HomePage() {
   const { language } = useLanguage();
-  const tr = language === 'tr';
-  const features = tr ? [
-    { icon: Gamepad2, title: 'Çoklu oyun altyapısı', body: 'Yeni oyun sağlayıcılarıyla büyüyebilen tutarlı bir REST API.' },
-    { icon: KeyRound, title: 'Güvenli API anahtarları', body: 'Kişisel API anahtarlarını tek panelden oluştur, iptal et ve izle.' },
-    { icon: Zap, title: 'Hızlı yanıtlar', body: 'Kısa süreli önbellek ve net istek limitleriyle öngörülebilir entegrasyonlar.' },
-    { icon: ShieldCheck, title: 'Geliştiriciler için', body: 'Hesap erişimi, kullanım geçmişi ve OpenAPI dokümantasyonu.' }
-  ] : [
-    { icon: Gamepad2, title: 'Multi-game foundation', body: 'A consistent REST interface designed to grow with new game providers.' },
-    { icon: KeyRound, title: 'Secure API keys', body: 'Create, revoke and monitor personal API keys from one dashboard.' },
-    { icon: Zap, title: 'Fast responses', body: 'Short-lived response caching and clear request limits keep integrations predictable.' },
-    { icon: ShieldCheck, title: 'Built for developers', body: 'Account-based access, usage history and an OpenAPI reference.' }
-  ];
-  return <main className="landing"><header className="landing-nav"><Link href="/" className="brand"><span className="brand-mark"><Gamepad2 size={20}/></span><span>KAHO<span className="brand-light">GAME</span><small>API PLATFORM</small></span></Link><nav><a href="#features">{tr?"Özellikler":"Features"}</a><a href="#start">{tr?"Başlayın":"Get started"}</a></nav><div className="landing-actions"><LanguageSwitch/><Link className="button button-quiet" href="/login">{tr?"Giriş yap":"Sign in"}</Link><Link className="button button-primary" href="/register">{tr?"Hesap oluştur":"Create account"} <ArrowUpRight size={15}/></Link></div></header>
-    <section className="hero"><div className="hero-glow"/><div className="eyebrow"><span className="status-dot"/> {tr?"AÇIK KAYNAK GELİŞTİRİCİ PLATFORMU":"OPEN-SOURCE DEVELOPER PLATFORM"} <span className="version-pill">v0.1.0</span></div><h1>{tr?<>Tek API.<br/><span>Birçok Oyun.</span></>:<>One API.<br/><span>Multiple Games.</span></>}</h1><p className="hero-copy">{tr?"Geliştiriciler için birleşik oyun verisi API’si. Bugün Minecraft sunucu durumunu ve oyuncu profillerini sorgula; yeni oyun sağlayıcıları için hazır modüler altyapıyı kullan.":"A unified gaming data API for builders. Query Minecraft server status and player profiles today, with a modular foundation for more game providers."}</p><div className="hero-actions"><Link className="button button-primary button-large" href="/register">{tr?"Hemen başla":"Start building"} <ArrowRight size={17}/></Link><Link className="button button-outline button-large" href="/docs">{tr?"Dokümantasyonu incele":"Explore documentation"}</Link></div><div className="hero-meta"><span><Check size={14}/> {tr?"Ücretsiz self-host":"Free to self-host"}</span><span><Check size={14}/> REST + JSON</span><span><Check size={14}/> MIT license</span></div>
-      <div className="terminal-card"><div className="terminal-top"><div className="terminal-dots"><i/><i/><i/></div><span>{tr?"İSTEK ÖNİZLEMESİ":"REQUEST PREVIEW"}</span><span className="terminal-live"><span className="status-dot"/> {tr?"CANLI ÖRNEK":"LIVE EXAMPLE"}</span></div><div className="terminal-line"><span className="method">GET</span><code>/api/v1/minecraft/server/mc.hypixel.net</code></div><div className="terminal-auth"><span>Authorization:</span> Bearer <span className="blurred">kaho_live_••••••••••••••••</span></div><div className="terminal-response"><div><span className="response-label">RESPONSE</span><span className="response-status">200 OK</span></div><pre>{`{
+  const [menuOpen, setMenuOpen] = useState(false);
+  const tr = language === "tr";
+
+  const features = tr
+    ? [
+        {
+          icon: Gamepad2,
+          title: "Minecraft verisi",
+          body: "Java sunucu durumu, oyuncu profili ve UUID sorguları tek noktada."
+        },
+        {
+          icon: Code2,
+          title: "Tutarlı REST API",
+          body: "Basit endpoint yolları ve uygulamalar arasında tekrar kullanabileceğin JSON yanıtları."
+        },
+        {
+          icon: KeyRound,
+          title: "Kontrol sende",
+          body: "API anahtarlarını oluştur, kullanımını izle ve ihtiyaç duymadıklarını iptal et."
+        },
+        {
+          icon: Github,
+          title: "Açık kaynak",
+          body: "Projeyi incele, geliştir ve Docker ile kendi sunucunda çalıştır."
+        }
+      ]
+    : [
+        {
+          icon: Gamepad2,
+          title: "Minecraft data",
+          body: "Java server status, player profiles and UUID lookups in one place."
+        },
+        {
+          icon: Code2,
+          title: "Consistent REST API",
+          body: "Simple endpoint paths and predictable JSON responses across your app."
+        },
+        {
+          icon: KeyRound,
+          title: "You stay in control",
+          body: "Create API keys, monitor usage and revoke credentials whenever needed."
+        },
+        {
+          icon: Github,
+          title: "Open source",
+          body: "Explore the code, contribute and self-host the platform with Docker."
+        }
+      ];
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  return (
+    <main className="landing">
+      <header className={`landing-nav ${menuOpen ? "nav-open" : ""}`}>
+        <Link href="/" className="brand" onClick={closeMenu} aria-label="Kaho Game API home">
+          <span className="brand-mark"><Gamepad2 size={20} /></span>
+          <span>KAHO<span className="brand-light">GAME</span><small>API PLATFORM</small></span>
+        </Link>
+
+        <nav id="landing-navigation" aria-label={tr ? "Ana navigasyon" : "Main navigation"}>
+          <a href="#features" onClick={closeMenu}>{tr ? "Özellikler" : "Features"}</a>
+          <Link href="/docs" onClick={closeMenu}>{tr ? "Dokümantasyon" : "Documentation"}</Link>
+          <a href="https://github.com/kahoera/Kaho-Game-API" target="_blank" rel="noreferrer" onClick={closeMenu}>
+            GitHub <ArrowUpRight size={13} />
+          </a>
+        </nav>
+
+        <div className="landing-actions">
+          <LanguageSwitch />
+          <Link className="button button-quiet nav-sign-in" href="/login">
+            {tr ? "Giriş yap" : "Sign in"}
+          </Link>
+          <button
+            className="mobile-menu-toggle"
+            type="button"
+            aria-label={menuOpen ? (tr ? "Menüyü kapat" : "Close menu") : (tr ? "Menüyü aç" : "Open menu")}
+            aria-expanded={menuOpen}
+            aria-controls="landing-navigation"
+            onClick={() => setMenuOpen(value => !value)}
+          >
+            {menuOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
+        </div>
+      </header>
+
+      <section className="hero">
+        <div className="hero-glow" />
+        <div className="eyebrow">
+          <span className="status-dot" />
+          {tr ? "AÇIK KAYNAK OYUN VERİSİ API'Sİ" : "OPEN-SOURCE GAME DATA API"}
+          <span className="version-pill">v0.1.0</span>
+        </div>
+
+        <h1>
+          {tr ? <>Tek API.<br /><span>Oyun verisi.</span></> : <>Game data.<br /><span>One API.</span></>}
+        </h1>
+
+        <p className="hero-copy">
+          {tr
+            ? "Minecraft Java sunucu durumunu ve oyuncu profillerini tek, tutarlı bir REST API üzerinden sorgula. Anahtarlarını ve kullanımını tek bir panelden yönet."
+            : "Query Minecraft Java server status and player profiles through one consistent REST API. Manage your credentials and usage from a single developer workspace."}
+        </p>
+
+        <div className="hero-actions">
+          <Link className="button button-primary button-large" href="/register">
+            {tr ? "Hemen başla" : "Get started"} <ArrowRight size={17} />
+          </Link>
+          <Link className="button button-outline button-large" href="/docs">
+            {tr ? "Dokümantasyonu incele" : "Explore documentation"}
+          </Link>
+        </div>
+
+        <div className="hero-meta">
+          <span><Check size={14} /> REST + JSON</span>
+          <span><Check size={14} /> {tr ? "API anahtarı ile koruma" : "API key authentication"}</span>
+          <span><Check size={14} /> {tr ? "Kendi sunucunda çalıştır" : "Self-hostable"}</span>
+        </div>
+
+        <div className="terminal-card" aria-label={tr ? "Örnek API yanıtı" : "Example API response"}>
+          <div className="terminal-top">
+            <div className="terminal-dots"><i /><i /><i /></div>
+            <span>{tr ? "İSTEK ÖRNEĞİ" : "REQUEST EXAMPLE"}</span>
+            <span className="terminal-live"><span className="status-dot" /> {tr ? "ÖRNEK YANIT" : "SAMPLE RESPONSE"}</span>
+          </div>
+          <div className="terminal-line">
+            <span className="method">GET</span>
+            <code>/api/v1/minecraft/server/mc.hypixel.net</code>
+          </div>
+          <div className="terminal-auth">
+            <span>Authorization:</span> Bearer <span className="blurred">kaho_live_••••••••••••••••</span>
+          </div>
+          <div className="terminal-response">
+            <div>
+              <span className="response-label">{tr ? "YANIT ÖRNEĞİ" : "RESPONSE EXAMPLE"}</span>
+              <span className="response-status">{tr ? "JSON" : "APPLICATION/JSON"}</span>
+            </div>
+            <pre>{'{
   "success": true,
   "game": "minecraft",
   "data": {
+    "edition": "java",
     "online": true,
-    "players": { "online": 120000 },
-    "latency": 42
+    "players": { "online": 42, "max": 100 },
+    "latency": 38
   }
-}`}</pre></div></div>
-    </section>
-    <section id="features" className="features-section"><div className="section-kicker">{tr?"PLATFORM":"THE PLATFORM"}</div><h2>{tr?<>Entegrasyonunu yayınlamak için<br/><span>ihtiyacın olan her şey.</span></>:<>Everything you need to<br/><span>ship your integration.</span></>}</h2><div className="feature-grid">{features.map((feature) => <article className="feature-card" key={feature.title}><div className="feature-icon"><feature.icon size={19}/></div><h3>{feature.title}</h3><p>{feature.body}</p></article>)}</div></section>
-    <section id="start" className="start-section"><div><div className="section-kicker">{tr?"DAKİKALAR İÇİNDE BAŞLA":"START IN MINUTES"}</div><h2>{tr?"Kaho Game API ile geliştir.":"Build with Kaho Game API."}</h2><p>{tr?"Hesap oluştur, API anahtarı üret ve ilk isteğini gönder. Hazır olduğunda platformun tamamını Docker ile kendi sunucunda çalıştır.":"Create an account, generate an API key and make your first request. Self-host the full platform with Docker when you're ready."}</p></div><div className="start-code"><div className="code-top"><Code2 size={15}/> {tr?"İLK API İSTEĞİN":"YOUR FIRST REQUEST"}</div><code>curl https://kahogameapi.vercel.app/api/v1/games \<br/>&nbsp; -H "Authorization: Bearer YOUR_KEY"</code><div className="code-foot"><Database size={14}/> PostgreSQL <Globe2 size={14}/> OpenAPI reference</div></div></section>
-    <footer className="landing-footer"><span>© 2026 Kaho Game API</span><span>{tr?"Açık kaynak, geliştirici odaklı.":"Open source, developer-first."}</span><span>Built by Kahoera</span></footer>
-  </main>;
+}'}</pre>
+          </div>
+          <div className="terminal-footnote">
+            {tr ? "Statik dokümantasyon örneği · Canlı sunucu verisi değildir" : "Static documentation example · Not live server data"}
+          </div>
+        </div>
+      </section>
+
+      <section id="features" className="features-section">
+        <div className="section-kicker">{tr ? "PLATFORM" : "THE PLATFORM"}</div>
+        <h2>
+          {tr
+            ? <>İhtiyacın olan oyun verisi.<br /><span>Gereksiz karmaşa olmadan.</span></>
+            : <>The game data you need.<br /><span>Without the extra complexity.</span></>}
+        </h2>
+        <p className="section-intro">
+          {tr
+            ? "İlk entegrasyonundan günlük kullanımına kadar ihtiyacın olan temel araçlar."
+            : "The essentials you need, from your first request to everyday integrations."}
+        </p>
+        <div className="feature-grid">
+          {features.map(feature => (
+            <article className="feature-card" key={feature.title}>
+              <div className="feature-icon"><feature.icon size={20} strokeWidth={1.8} /></div>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="start" className="start-section">
+        <div className="start-copy">
+          <div className="section-kicker">{tr ? "İLK İSTEĞİNİ GÖNDER" : "YOUR FIRST REQUEST"}</div>
+          <h2>{tr ? "Fikrine odaklan. API işini kolaylaştırsın." : "Focus on your idea. Let the API do the rest."}</h2>
+          <p>
+            {tr
+              ? "Hesap oluştur, API anahtarını üret ve dokümantasyondaki endpoint'lerden birini çağır. Platformu Docker ile kendi sunucunda da çalıştırabilirsin."
+              : "Create an account, generate an API key and call an endpoint from the docs. You can also run the platform on your own server with Docker."}
+          </p>
+          <Link className="text-link start-docs-link" href="/docs">
+            {tr ? "Hızlı başlangıç rehberi" : "Read the quickstart guide"} <ArrowUpRight size={15} />
+          </Link>
+        </div>
+
+        <div className="start-code">
+          <div className="code-top"><Code2 size={15} /> {tr ? "İLK API İSTEĞİN" : "YOUR FIRST API REQUEST"}</div>
+          <pre><code>{[
+            'curl "https://kahogameapi.vercel.app/api/v1/minecraft/server/mc.hypixel.net" \\',
+            '  -H "Authorization: Bearer YOUR_KEY"'
+          ].join("\n")}</code></pre>
+          <div className="code-foot">
+            <span><Database size={14} /> PostgreSQL</span>
+            <span><Globe2 size={14} /> OpenAPI</span>
+          </div>
+        </div>
+      </section>
+
+      <footer className="landing-footer">
+        <span>© 2026 Kaho Game API</span>
+        <span>{tr ? "Açık kaynak. Geliştirici odaklı." : "Open source. Developer-first."}</span>
+        <a href="https://github.com/kahoera/Kaho-Game-API" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={12} /></a>
+      </footer>
+    </main>
+  );
 }
