@@ -21,4 +21,3 @@ jobs:
         env:
           DATABASE_URL: postgresql://kaho:kaho@localhost:5432/kaho
           JWT_SECRET: ci-only-secret-that-is-long-enough-to-pass-validation
-          NEXT_PUBLIC_API_URL: https://kahogameapi.vercel.app
