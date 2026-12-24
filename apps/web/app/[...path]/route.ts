@@ -18,13 +18,34 @@ const hopByHopHeaders = new Set([
   'content-length'
 ]);
 
+function isApiRoute(pathname: string) {
+  return (
+    pathname === '/health' ||
+    pathname === '/reference' ||
+    pathname.startsWith('/reference/') ||
+    pathname === '/auth' ||
+    pathname.startsWith('/auth/') ||
+    pathname === '/account' ||
+    pathname.startsWith('/account/') ||
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/') ||
+    pathname === '/api/v1' ||
+    pathname.startsWith('/api/v1/')
+  );
+}
+
 async function forwardToFastify(request: Request): Promise<Response> {
-  // Secrets, database connection and Fastify plugins are initialized at request
-  // time. Next.js can import this module during build without production env vars.
+  const url = new URL(request.url);
+
+  // This catch-all also matches paths such as /favicon.ico. Do not initialize
+  // Prisma/Fastify for static assets or unrelated Next.js routes.
+  if (!isApiRoute(url.pathname)) {
+    return new Response(null, { status: 404 });
+  }
+
   await initializeApiRuntime();
   const app = getApp();
 
-  const url = new URL(request.url);
   const method = request.method.toUpperCase() as SupportedMethod;
   const headers = Object.fromEntries(request.headers.entries());
   const hasBody = !['GET', 'HEAD'].includes(method);
