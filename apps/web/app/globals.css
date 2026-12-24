@@ -1620,3 +1620,7 @@ tbody tr:hover { background: rgba(255, 255, 255, .018); }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Keep the sticky glass navigation attached to the viewport while clipping decoration. */
+.landing { overflow: clip; }
