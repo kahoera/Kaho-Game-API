@@ -37,8 +37,14 @@ function isApiRoute(pathname: string) {
 async function forwardToFastify(request: Request): Promise<Response> {
   const url = new URL(request.url);
 
-  // This catch-all also matches paths such as /favicon.ico. Do not initialize
-  // Prisma/Fastify for static assets or unrelated Next.js routes.
+  // Some browsers still request the conventional ICO path. Serve the app's
+  // SVG favicon instead, without initializing the API runtime.
+  if (url.pathname === '/favicon.ico') {
+    return Response.redirect(new URL('/icon.svg', url), 308);
+  }
+
+  // This catch-all also matches static assets. Do not initialize Prisma/Fastify
+  // for unrelated Next.js routes.
   if (!isApiRoute(url.pathname)) {
     return new Response(null, { status: 404 });
   }
