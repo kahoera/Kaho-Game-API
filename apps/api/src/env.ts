@@ -17,4 +17,16 @@ const schema = z.object({
   ADMIN_PASSWORD: z.string().min(12).optional().or(z.literal(''))
 });
 
-export const env = schema.parse(process.env);
+export type AppEnv = z.infer<typeof schema>;
+
+let cachedEnv: AppEnv | undefined;
+
+/**
+ * Parse secrets and runtime configuration only when a server request or the
+ * standalone API process initializes. Next.js imports route modules during
+ * build-time page-data collection, when production secrets are not available.
+ */
+export function getEnv(): AppEnv {
+  cachedEnv ??= schema.parse(process.env);
+  return cachedEnv;
+}

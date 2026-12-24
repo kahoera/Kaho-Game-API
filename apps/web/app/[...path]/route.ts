@@ -1,4 +1,4 @@
-import { app, initializeApiRuntime } from '../../../api/src/app';
+import { getApp, initializeApiRuntime } from '../../../api/src/app';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,7 +19,10 @@ const hopByHopHeaders = new Set([
 ]);
 
 async function forwardToFastify(request: Request): Promise<Response> {
+  // Secrets, database connection and Fastify plugins are initialized at request
+  // time. Next.js can import this module during build without production env vars.
   await initializeApiRuntime();
+  const app = getApp();
 
   const url = new URL(request.url);
   const method = request.method.toUpperCase() as SupportedMethod;
