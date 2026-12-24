@@ -127,8 +127,7 @@ app.setNotFoundHandler((_request, reply) => sendError(reply, 404, 'NOT_FOUND', '
 app.setErrorHandler((error, request, reply) => {
   request.log.error({ err: error }, 'Unhandled request error');
   if (reply.sent) return;
-  const statusCode = typeof error === 'object' && error !== null && 'statusCode' in error && typeof error.statusCode === 'number' ? error.statusCode : 500;
-  return sendError(reply, statusCode < 500 ? statusCode : 500, 'INTERNAL_ERROR', 'An unexpected server error occurred.');
+  return sendError(reply, error.statusCode && error.statusCode < 500 ? error.statusCode : 500, 'INTERNAL_ERROR', 'An unexpected server error occurred.');
 });
 
 async function bootstrapAdmin() {

@@ -20,7 +20,18 @@ const nextConfig: NextConfig = {
     '@fastify/swagger',
     '@fastify/swagger-ui',
     'ioredis'
-  ]
+  ],
+  webpack(config) {
+    // API source follows NodeNext and uses .js specifiers in TypeScript files.
+    // Webpack must map those specifiers back to their .ts/.tsx source files.
+    config.resolve.extensionAlias = {
+      ...config.resolve.extensionAlias,
+      '.js': ['.ts', '.tsx', '.js'],
+      '.mjs': ['.mts', '.mjs'],
+      '.cjs': ['.cts', '.cjs']
+    };
+    return config;
+  }
 };
 
 export default nextConfig;
