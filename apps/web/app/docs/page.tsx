@@ -7,7 +7,6 @@ import { useLanguage } from "@/components/providers";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Check,
   Copy,
