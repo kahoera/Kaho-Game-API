@@ -45,19 +45,19 @@ If you manually override commands in the Vercel dashboard, use these exact value
 
 Use a hosted PostgreSQL database reachable from Vercel. For serverless traffic, configure the provider's pooled connection URL as `DATABASE_URL_POOLED`; keep the direct URL in `DATABASE_URL`. Do not set `NEXT_PUBLIC_API_URL` for the single-project deployment: API calls use same-origin paths. Set it only when deliberately hosting the API on a separate origin.
 
-**Important:** Vercel does not automatically apply Prisma migrations. Before allowing users to register or log in, apply the committed initial migration to the same PostgreSQL database used by `DATABASE_URL`:
+The committed `apps/web/vercel.json` runs `prisma migrate deploy` automatically on **Production** builds before Next.js is built. Preview builds deliberately skip migrations. The direct `DATABASE_URL` must be configured in Vercel Production and point to the same PostgreSQL database used by the runtime. If `DATABASE_URL_POOLED` is configured, it must point to that same database.
+
+For a manual migration from a local environment, run:
 
 ```bash
 npx prisma migrate deploy --schema apps/api/prisma/schema.prisma
 ```
 
-For a Supabase SQL Editor or another hosted SQL console, run the SQL in `apps/api/prisma/migrations/20261224000000_init/migration.sql` against the target database. If you apply it manually rather than with Prisma CLI, mark that migration as applied before running future `prisma migrate deploy` commands:
+If you apply the SQL manually through Supabase SQL Editor or another hosted SQL console, use `apps/api/prisma/migrations/20261224000000_init/migration.sql`, then mark it as applied before future Prisma deploys:
 
 ```bash
 npx prisma migrate resolve --applied 20261224000000_init --schema apps/api/prisma/schema.prisma
 ```
-
-Apply migrations to the same database project/schema that the Vercel runtime connection points to. If using `DATABASE_URL_POOLED`, it must point to the same database as `DATABASE_URL`.
 
 
 ```bash

@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm install --include=dev",
-  "buildCommand": "cd ../.. && npm run build --workspace @kaho-game/web"
+  "buildCommand": "cd ../.. && if [ \"$VERCEL_ENV\" = \"production\" ]; then npx prisma migrate deploy --schema apps/api/prisma/schema.prisma; fi && npm run build --workspace @kaho-game/web"
 }
