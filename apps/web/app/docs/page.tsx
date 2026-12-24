@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useLanguage } from "@/components/providers";
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Copy, ExternalLink, FileJson, Globe2, KeyRound, LockKeyhole, Server, ShieldCheck, Terminal, Zap } from "lucide-react";
 const BASE = "https://kahogameapi.vercel.app";
 const CURL = 'curl "https://kahogameapi.vercel.app/api/v1/minecraft/server/mc.hypixel.net" \\\n  -H "Authorization: Bearer kaho_live_YOUR_SECRET"';
 function CopyButton({value,label}:{value:string;label:string}) { return <button className="docs-copy" onClick={()=>navigator.clipboard.writeText(value)}><Copy size={13}/>{label}</button>; }
-function Code({label,value,children}:{label:string;value?:string;children:React.ReactNode}) { return <div className="docs-code"><div className="docs-code-head"><span><Terminal size={13}/>{label}</span>{value&&<CopyButton value={value} label="Copy"/>}</div><pre>{children}</pre></div>; }
+function Code({label,value,children}:{label:string;value?:string;children:ReactNode}) { return <div className="docs-code"><div className="docs-code-head"><span><Terminal size={13}/>{label}</span>{value&&<CopyButton value={value} label="Copy"/>}</div><pre>{children}</pre></div>; }
 function Endpoint({path,title,desc,tr}:{path:string;title:string;desc:string;tr:boolean}) { return <article className="docs-endpoint"><div className="docs-endpoint-top"><span className="docs-method">GET</span><code>{path}</code><span className="docs-auth"><LockKeyhole size={11}/>{tr?"API anahtarı":"API key"}</span></div><h3>{title}</h3><p>{desc}</p></article>; }
 export default function DocsPage() {
  const {language}=useLanguage(); const tr=language==="tr";
