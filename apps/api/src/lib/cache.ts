@@ -1,4 +1,4 @@
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 
 // Redis is optional. Vercel deployments can omit it and use the per-instance cache.
 const redis = process.env.REDIS_URL
