@@ -22,6 +22,16 @@ export default function HomePage() {
   const { language } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const tr = language === "tr";
+  const responseExample = JSON.stringify({
+    success: true,
+    game: "minecraft",
+    data: {
+      edition: "java",
+      online: true,
+      players: { online: 42, max: 100 },
+      latency: 38
+    }
+  }, null, 2);
 
   const features = tr
     ? [
@@ -158,16 +168,7 @@ export default function HomePage() {
               <span className="response-label">{tr ? "YANIT ÖRNEĞİ" : "RESPONSE EXAMPLE"}</span>
               <span className="response-status">{tr ? "JSON" : "APPLICATION/JSON"}</span>
             </div>
-            <pre>{'{
-  "success": true,
-  "game": "minecraft",
-  "data": {
-    "edition": "java",
-    "online": true,
-    "players": { "online": 42, "max": 100 },
-    "latency": 38
-  }
-}'}</pre>
+            <pre>{responseExample}</pre>
           </div>
           <div className="terminal-footnote">
             {tr ? "Statik dokümantasyon örneği · Canlı sunucu verisi değildir" : "Static documentation example · Not live server data"}
