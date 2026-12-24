@@ -37,7 +37,7 @@ If you manually override commands in the Vercel dashboard, use these exact value
 | `DATABASE_URL` | Yes | Direct PostgreSQL connection string, used by Prisma migrations. |
 | `DATABASE_URL_POOLED` | Recommended | Pooled PostgreSQL URL used by serverless Prisma Client. |
 | `JWT_SECRET` | Yes | Random secret with at least 32 characters. |
-| `WEB_ORIGIN` | Recommended | Canonical site origin, e.g. `https://your-project.vercel.app`. The current Vercel deployment URL is also allowed. |
+| `WEB_ORIGIN` | Recommended | Canonical site origin, e.g. `https://kahogameapi.vercel.app`. The current Vercel deployment URL is also allowed. |
 | `ADMIN_EMAIL` | Optional | Initial administrator email. |
 | `ADMIN_PASSWORD` | Optional | Initial administrator password (at least 12 characters); set together with `ADMIN_EMAIL`. |
 | `COOKIE_NAME` | Optional | Defaults to `kaho_session`. |
@@ -68,7 +68,7 @@ Use a separate database for Preview deployments rather than pointing unreviewed 
 
 ## API reference
 
-Base URL: `https://YOUR-VERCEL-DOMAIN.vercel.app/api/v1` (local standalone API: `http://localhost:4000/api/v1`). All `/api/v1/*` routes require an API key:
+Base URL: `https://kahogameapi.vercel.app/api/v1` (local standalone API: `http://localhost:4000/api/v1`). All `/api/v1/*` routes require an API key:
 
 ```http
 Authorization: Bearer kaho_live_YOUR_SECRET
@@ -84,7 +84,7 @@ Authorization: Bearer kaho_live_YOUR_SECRET
 Example:
 
 ```bash
-curl "https://YOUR-VERCEL-DOMAIN.vercel.app/api/v1/minecraft/server/mc.hypixel.net" \
+curl "https://kahogameapi.vercel.app/api/v1/minecraft/server/mc.hypixel.net" \
   -H "Authorization: Bearer kaho_live_YOUR_SECRET"
 ```
 
