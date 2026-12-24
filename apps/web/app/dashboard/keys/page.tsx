@@ -1,6 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useState } from 'react';
-import { AlertTriangle, Check, Copy, KeyRound, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, Copy, KeyRound, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useLanguage } from '@/components/providers';
 
