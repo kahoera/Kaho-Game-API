@@ -7,6 +7,11 @@ import { sendError } from '../lib/errors.js';
 const createKeySchema = z.object({ name: z.string().trim().min(2).max(40) });
 
 export async function registerAccountRoutes(app: FastifyInstance) {
+  app.get('/account/announcements', { preHandler: app.authenticate }, async () => {
+    const data = await prisma.announcement.findMany({ where: { active: true }, orderBy: { createdAt: 'desc' }, take: 10, select: { id: true, title: true, message: true, createdAt: true } });
+    return { success: true, data };
+  });
+
   app.get('/account/overview', { preHandler: app.authenticate }, async (request) => {
     const userId = request.authUser!.id;
     const today = new Date(); today.setHours(0, 0, 0, 0);

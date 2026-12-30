@@ -1,248 +1,65 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { Activity, KeyRound, Users, Zap, Shield, AlertCircle, ShieldAlert } from "lucide-react";
+import { useCallback,useEffect,useMemo,useState } from "react";
+import type { ReactNode } from "react";
+import { Activity,AlertTriangle,ArrowDownToLine,ArrowUpRight,Bell,Check,ChevronRight,CircleGauge,Code2,Database,Gauge,KeyRound,LoaderCircle,Megaphone,RefreshCw,Search,Server,Settings,Shield,ShieldCheck,TerminalSquare,Users,Zap,X } from "lucide-react";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/components/providers";
-import { Modal } from "@/components/modal";
-
-type AdminData = {
-  users: number;
-  activeKeys: number;
-  requests: number;
-  todayRequests: number;
-  recentRequests: { method: string; path: string; statusCode: number; durationMs: number; createdAt: string }[];
-  popularPaths: { path: string; count: number }[];
-};
-
-type UserRow = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  isDisabled: boolean;
-  createdAt: string;
-  _count: { apiKeys: number; requests: number };
-};
-
-type PendingAction =
-  | { type: "limit"; user: UserRow }
-  | { type: "disable"; user: UserRow; disabled: boolean };
-
-export default function AdminPage() {
-  const [data, setData] = useState<AdminData | null>(null);
-  const [users, setUsers] = useState<UserRow[]>([]);
-  const [error, setError] = useState("");
-  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
-  const [dailyLimit, setDailyLimit] = useState("1000");
-  const [busy, setBusy] = useState(false);
-  const { language } = useLanguage();
-  const tr = language === "tr";
-
-  useEffect(() => {
-    Promise.all([
-      api<{ data: AdminData }>("/admin/overview"),
-      api<{ data: UserRow[] }>("/admin/users")
-    ])
-      .then(([overview, accountList]) => {
-        setData(overview.data);
-        setUsers(accountList.data);
-      })
-      .catch(e => setError(e instanceof Error ? e.message : "Could not load admin data."));
-  }, []);
-
-  async function update(id: string, body: Record<string, unknown>): Promise<boolean> {
-    try {
-      await api(`/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) });
-      const response = await api<{ data: UserRow[] }>("/admin/users");
-      setUsers(response.data);
-      return true;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Update failed.");
-      return false;
-    }
-  }
-
-  async function confirmAction() {
-    if (!pendingAction) return;
-    setBusy(true);
-    setError("");
-
-    let succeeded = false;
-    if (pendingAction.type === "limit") {
-      const value = Number(dailyLimit);
-      if (!Number.isInteger(value) || value < 100 || value > 1_000_000) {
-        setError(tr ? "100 ile 1.000.000 arasında geçerli bir limit gir." : "Enter a whole number between 100 and 1,000,000.");
-        setBusy(false);
-        return;
-      }
-      succeeded = await update(pendingAction.user.id, { dailyLimit: value });
-    } else {
-      succeeded = await update(pendingAction.user.id, { isDisabled: pendingAction.disabled });
-    }
-
-    if (succeeded) setPendingAction(null);
-    setBusy(false);
-  }
-
-  const isLimitAction = pendingAction?.type === "limit";
-  const isDisabling = pendingAction?.type === "disable" && pendingAction.disabled;
-
-  return (
-    <div className="content-stack">
-      <div className="page-heading">
-        <div>
-          <div className="section-kicker">PLATFORM CONTROL</div>
-          <h1>{tr ? "Yönetim paneli" : "Admin overview"}</h1>
-          <p>{tr ? "Kaho Game API kullanıcılarını ve genel kullanımı yönet." : "Monitor platform activity and manage user access."}</p>
-        </div>
-        <span className="admin-pill"><Shield size={14} /> ADMIN</span>
-      </div>
-
-      {error && <div className="notice notice-error"><AlertCircle size={16} />{error}</div>}
-
-      <div className="stats-grid four-stats">
-        <AdminStat icon={Users} label={tr ? "Kullanıcılar" : "Users"} value={data?.users ?? "—"} />
-        <AdminStat icon={KeyRound} label={tr ? "Aktif anahtarlar" : "Active keys"} value={data?.activeKeys ?? "—"} />
-        <AdminStat icon={Activity} label={tr ? "Toplam istek" : "Total requests"} value={data?.requests ?? "—"} />
-        <AdminStat icon={Zap} label={tr ? "Bugünkü istekler" : "Requests today"} value={data?.todayRequests ?? "—"} />
-      </div>
-
-      <section className="panel">
-        <div className="panel-heading">
-          <div>
-            <h2>{tr ? "Kullanıcı yönetimi" : "User management"}</h2>
-            <p>{tr ? "İlk 100 hesap" : "Latest 100 accounts"}</p>
-          </div>
-          <span className="panel-chip"><Users size={13} />{users.length}</span>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{tr ? "KULLANICI" : "USER"}</th>
-                <th>{tr ? "ROL" : "ROLE"}</th>
-                <th>{tr ? "ANAHTAR" : "KEYS"}</th>
-                <th>{tr ? "İSTEK" : "REQUESTS"}</th>
-                <th>{tr ? "DURUM" : "STATUS"}</th>
-                <th>{tr ? "İŞLEM" : "ACTION"}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map(user => (
-                <tr key={user.id}>
-                  <td>
-                    <strong>{user.name}</strong>
-                    <small className="table-subline">{user.email}</small>
-                  </td>
-                  <td>{user.role}</td>
-                  <td>{user._count.apiKeys}</td>
-                  <td>{user._count.requests}</td>
-                  <td><span className={user.isDisabled ? "status-failed" : "status-success"}>{user.isDisabled ? (tr ? "Devre dışı" : "Disabled") : (tr ? "Aktif" : "Active")}</span></td>
-                  <td>
-                    {user.role !== "ADMIN" && (
-                      <div className="admin-actions">
-                        <button
-                          className="small-action"
-                          type="button"
-                          onClick={() => {
-                            setError("");
-                            setDailyLimit("1000");
-                            setPendingAction({ type: "limit", user });
-                          }}
-                        >
-                          {tr ? "Limit" : "Set limit"}
-                        </button>
-                        <button
-                          className="small-action"
-                          type="button"
-                          onClick={() => {
-                            setError("");
-                            setPendingAction({ type: "disable", user, disabled: !user.isDisabled });
-                          }}
-                        >
-                          {user.isDisabled ? (tr ? "Etkinleştir" : "Enable") : (tr ? "Devre dışı bırak" : "Disable")}
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="panel">
-        <div className="panel-heading">
-          <div>
-            <h2>{tr ? "En çok kullanılan endpoint’ler" : "Popular endpoints"}</h2>
-            <p>{tr ? "İstek günlüklerine göre" : "Based on recorded API requests"}</p>
-          </div>
-        </div>
-        {!data ? (
-          <div className="empty-state">Loading…</div>
-        ) : data.popularPaths.length === 0 ? (
-          <div className="empty-state">{tr ? "Henüz istek verisi yok." : "No request data yet."}</div>
-        ) : (
-          <div className="popular-list">
-            {data.popularPaths.map((item, index) => (
-              <div className="popular-row" key={item.path}>
-                <span className="popular-rank">0{index + 1}</span>
-                <code>{item.path}</code>
-                <strong>{item.count.toLocaleString()}</strong>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <Modal
-        open={Boolean(pendingAction)}
-        eyebrow="USER ACCESS"
-        title={isLimitAction
-          ? (tr ? "Günlük istek limitini ayarla" : "Set daily request limit")
-          : (isDisabling ? (tr ? "Kullanıcı devre dışı bırakılsın mı?" : "Disable this user?")
-            : (tr ? "Kullanıcı yeniden etkinleştirilsin mi?" : "Enable this user?"))}
-        description={isLimitAction
-          ? (tr ? `${pendingAction?.user.name ?? "Kullanıcı"} için aktif API anahtarlarının günlük istek sınırını belirle.` : `Set the daily request quota for active API keys owned by ${pendingAction?.user.name ?? "this user"}.`)
-          : (isDisabling
-            ? (tr ? `${pendingAction?.user.name ?? "Bu kullanıcı"} hesabı devre dışı bırakılacak ve API erişimi engellenecek.` : `${pendingAction?.user.name ?? "This user"} will lose access to the platform and API.`)
-            : (tr ? `${pendingAction?.user.name ?? "Bu kullanıcı"} hesabının erişimi yeniden açılacak.` : `${pendingAction?.user.name ?? "This user"} will regain platform and API access.`))}
-        onClose={() => !busy && setPendingAction(null)}
-        size="sm"
-      >
-        {isLimitAction ? (
-          <form className="modal-form" onSubmit={event => { event.preventDefault(); void confirmAction(); }}>
-            <label className="grow-field">
-              {tr ? "Günlük istek limiti" : "Daily request limit"}
-              <input type="number" min={100} max={1000000} step={1} value={dailyLimit} onChange={event => setDailyLimit(event.target.value)} required autoFocus />
-            </label>
-            <div className="modal-note"><ShieldAlert size={15} />{tr ? "İzin verilen aralık: 100 – 1.000.000 istek/gün." : "Allowed range: 100 – 1,000,000 requests per day."}</div>
-            <div className="modal-actions">
-              <button className="button button-quiet" type="button" onClick={() => setPendingAction(null)} disabled={busy}>{tr ? "Vazgeç" : "Cancel"}</button>
-              <button className="button button-primary" type="submit" disabled={busy}>{busy ? (tr ? "Kaydediliyor…" : "Saving…") : (tr ? "Limiti kaydet" : "Save limit")}</button>
-            </div>
-          </form>
-        ) : (
-          <div className="modal-actions">
-            <button className="button button-quiet" type="button" onClick={() => setPendingAction(null)} disabled={busy}>{tr ? "Vazgeç" : "Cancel"}</button>
-            <button className={isDisabling ? "button button-danger" : "button button-primary"} type="button" onClick={() => void confirmAction()} disabled={busy}>
-              {busy ? (tr ? "İşleniyor…" : "Applying…") : (isDisabling ? (tr ? "Hesabı devre dışı bırak" : "Disable user") : (tr ? "Hesabı etkinleştir" : "Enable user"))}
-            </button>
-          </div>
-        )}
-      </Modal>
-    </div>
-  );
+type Tab="overview"|"users"|"keys"|"requests"|"system"|"security"|"announcements"|"settings"|"playground";
+type UserRow={id:string;name:string;email:string;role:string;isDisabled:boolean;createdAt:string;_count:{apiKeys:number;requests:number}};
+type KeyRow={id:string;name:string;prefix:string;dailyLimit:number;lastUsedAt:string|null;revokedAt:string|null;createdAt:string;user:{id:string;name:string;email:string;isDisabled:boolean};_count:{requests:number}};
+type RequestRow={id:string;method:string;path:string;statusCode:number;durationMs:number;createdAt:string;user:{name:string;email:string}|null;apiKey:{name:string;prefix:string}|null};
+type Overview={users:number;activeKeys:number;requests:number;todayRequests:number;failedRequests:number;averageLatency:number;recentRequests:RequestRow[];popularPaths:{path:string;count:number}[]};
+type SystemData={api:string;database:string;databaseLatencyMs:number|null;node:string;memory:{heapUsed:number;heapTotal:number;rss:number};checkedAt:string};
+type Announcement={id:string;title:string;message:string;active:boolean;createdAt:string};
+type Audit={id:string;action:string;targetType:string;targetId:string|null;detail:string|null;createdAt:string;actor:{name:string;email:string}|null};
+const tabs:{id:Tab;label:string;icon:typeof Activity}[]=[{id:"overview",label:"Overview",icon:CircleGauge},{id:"users",label:"Users",icon:Users},{id:"keys",label:"API keys",icon:KeyRound},{id:"requests",label:"Request logs",icon:Activity},{id:"system",label:"System health",icon:Server},{id:"security",label:"Security & audit",icon:ShieldCheck},{id:"announcements",label:"Announcements",icon:Megaphone},{id:"settings",label:"Platform settings",icon:Settings},{id:"playground",label:"API playground",icon:TerminalSquare}];
+export default function AdminPage(){
+ const {language}=useLanguage();const tr=language==="tr";const t=(en:string,trText:string)=>tr?trText:en;
+ const [tab,setTab]=useState<Tab>("overview"),[overview,setOverview]=useState<Overview|null>(null),[users,setUsers]=useState<UserRow[]>([]),[keys,setKeys]=useState<KeyRow[]>([]),[requests,setRequests]=useState<RequestRow[]>([]),[audit,setAudit]=useState<Audit[]>([]),[system,setSystem]=useState<SystemData|null>(null),[announcements,setAnnouncements]=useState<Announcement[]>([]);
+ const [settings,setSettings]=useState({maintenanceMode:false,defaultDailyLimit:1000}),[loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[busy,setBusy]=useState("");
+ const [announcementTitle,setAnnouncementTitle]=useState(""),[announcementMessage,setAnnouncementMessage]=useState(""),[testKey,setTestKey]=useState(""),[testPath,setTestPath]=useState("/api/v1/games"),[testResult,setTestResult]=useState("");
+ const [confirm,setConfirm]=useState<{title:string;message:string;run:()=>Promise<void>}|null>(null);
+ const load=useCallback(async()=>{setLoading(true);setError("");try{
+ if(tab==="overview"){const r=await api<{data:Overview}>("/admin/overview");setOverview(r.data);}
+ if(tab==="users"){const r=await api<{data:UserRow[]}>("/admin/users");setUsers(r.data);}
+ if(tab==="keys"){const r=await api<{data:KeyRow[]}>("/admin/keys");setKeys(r.data);}
+ if(tab==="requests"){const r=await api<{data:{requests:RequestRow[];total:number}}>("/admin/requests");setRequests(r.data.requests);}
+ if(tab==="system"){const r=await api<{data:SystemData}>("/admin/system");setSystem(r.data);}
+ if(tab==="security"){const r=await api<{data:Audit[]}>("/admin/audit");setAudit(r.data);}
+ if(tab==="announcements"){const r=await api<{data:Announcement[]}>("/admin/announcements");setAnnouncements(r.data);}
+ if(tab==="settings"){const r=await api<{data:typeof settings}>("/admin/settings");setSettings(r.data);}
+ }catch(e){setError(e instanceof Error?e.message:t("Could not load this section.","Bu bölüm yüklenemedi."));}finally{setLoading(false);}},[tab,tr]);
+ useEffect(()=>{void load();},[load]);
+ async function mutate(label:string,fn:()=>Promise<unknown>){setBusy(label);setError("");setNotice("");try{await fn();setNotice(t("Changes saved successfully.","Değişiklikler başarıyla kaydedildi."));await load();}catch(e){setError(e instanceof Error?e.message:"Operation failed.");}finally{setBusy("");}}
+ function exportCsv(name:string,rows:Record<string,unknown>[]){if(!rows.length)return;const cols=Object.keys(rows[0]);const csv=[cols.join(","),...rows.map(row=>cols.map(k=>JSON.stringify(row[k]??"")).join(","))].join("\r\n");const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+ const filteredUsers=useMemo(()=>users.filter(u=>(u.name+" "+u.email).toLowerCase().includes(search.toLowerCase())),[users,search]);
+ const filteredKeys=useMemo(()=>keys.filter(k=>(k.name+" "+k.prefix+" "+k.user.email).toLowerCase().includes(search.toLowerCase())),[keys,search]);
+ const filteredRequests=useMemo(()=>requests.filter(r=>(r.path+" "+r.method+" "+r.statusCode+" "+(r.user?.email??"")).toLowerCase().includes(search.toLowerCase())),[requests,search]);
+ async function updateUser(u:UserRow,body:Record<string,unknown>){await mutate("user-"+u.id,()=>api("/admin/users/"+u.id,{method:"PATCH",body:JSON.stringify(body)}));}
+ async function runTest(){setBusy("test");setTestResult("");try{const response=await fetch(testPath,{headers:{Authorization:"Bearer "+testKey}});setTestResult("HTTP "+response.status+"\n"+await response.text());}catch(e){setTestResult(String(e));}finally{setBusy("");}}
+ const nav=<div className="admin-nav">{tabs.map(item=><button key={item.id} className={tab===item.id?"selected":""} onClick={()=>{setTab(item.id);setSearch("");setError("");setNotice("");}}><item.icon size={16}/><span>{t(item.label,({Overview:"Genel bakış",Users:"Kullanıcılar","API keys":"API anahtarları","Request logs":"İstek kayıtları","System health":"Sistem sağlığı","Security & audit":"Güvenlik ve denetim",Announcements:"Duyurular","Platform settings":"Platform ayarları","API playground":"API test alanı"} as Record<string,string>)[item.label]??item.label)}</span><ChevronRight size={13}/></button>)}</div>;
+ return <div className="content-stack admin-center">
+ <div className="page-heading"><div><div className="section-kicker">KAHOV INC · PLATFORM CONTROL</div><h1>{t("Control center","Yönetim merkezi")}</h1><p>{t("Manage your API platform, users, security and operations.","API platformunu, kullanıcıları, güvenliği ve operasyonları yönet.")}</p></div><div className="admin-heading-actions"><span className="admin-pill"><Shield size={14}/> ADMIN</span><button className="button button-quiet" onClick={()=>void load()} disabled={loading}><RefreshCw size={14} className={loading?"spin":""}/>{t("Refresh","Yenile")}</button></div></div>
+ {error&&<div className="notice notice-error"><AlertTriangle size={16}/>{error}<button onClick={()=>setError("")}><X size={14}/></button></div>}{notice&&<div className="notice notice-success"><Check size={16}/>{notice}<button onClick={()=>setNotice("")}><X size={14}/></button></div>}
+ <div className="admin-layout"><aside className="panel admin-sidebar"><div className="admin-sidebar-label">{t("MANAGEMENT","YÖNETİM")}</div>{nav}<div className="admin-sidebar-foot"><span className="status-dot"/>{t("Privileged session","Yetkili oturum")}<small>KAHO GAME API</small></div></aside><section className="admin-main">
+ {loading&&<div className="admin-loading"><LoaderCircle className="spin" size={17}/>{t("Refreshing live data…","Canlı veriler yenileniyor…")}</div>}
+ {tab==="overview"&&<div className="content-stack"><SectionTitle title={t("Platform overview","Platform özeti")} desc={t("Live usage and operational metrics","Canlı kullanım ve operasyon metrikleri")} action={<span className="live-chip"><i/> LIVE</span>}/><div className="stats-grid four-stats"><Stat icon={Users} label={t("Total users","Toplam kullanıcı")} value={overview?.users??"—"} hint={t("Registered accounts","Kayıtlı hesaplar")}/><Stat icon={KeyRound} label={t("Active API keys","Aktif API anahtarı")} value={overview?.activeKeys??"—"} hint={t("Non-revoked keys","İptal edilmemiş anahtarlar")}/><Stat icon={Zap} label={t("Requests today","Bugünkü istek")} value={overview?.todayRequests??"—"} hint={t("Since midnight","Gece yarısından beri")}/><Stat icon={Gauge} label={t("Average latency","Ortalama gecikme")} value={(overview?.averageLatency??"—")+" ms"} hint={t("Recorded request average","Kaydedilen istek ortalaması")}/></div><div className="stats-grid"><Stat icon={Activity} label={t("All-time requests","Toplam istek")} value={overview?.requests??"—"} hint={t("Recorded API calls","Kaydedilen API çağrıları")}/><Stat icon={AlertTriangle} label={t("Failed requests","Başarısız istek")} value={overview?.failedRequests??"—"} hint={t("HTTP 4xx and 5xx","HTTP 4xx ve 5xx")}/><Stat icon={CircleGauge} label={t("Success ratio","Başarı oranı")} value={overview?(Math.max(0,100-overview.failedRequests/Math.max(1,overview.requests)*100)).toFixed(1)+"%":"—"} hint={t("Based on recorded requests","Kayıtlı isteklere göre")}/></div><div className="panel"><div className="panel-heading"><div><h2>{t("Recent API traffic","Son API trafiği")}</h2><p>{t("Latest recorded requests across the platform","Platform genelindeki son istekler")}</p></div><button className="small-action" onClick={()=>setTab("requests")}>{t("View all","Tümünü gör")} <ArrowUpRight size={13}/></button></div><RequestTable rows={overview?.recentRequests??[]} tr={tr}/></div><div className="panel"><div className="panel-heading"><div><h2>{t("Most used endpoints","En çok kullanılan endpoint'ler")}</h2><p>{t("Popular routes by request volume","İstek hacmine göre popüler rotalar")}</p></div></div><div className="popular-list">{(overview?.popularPaths??[]).map((p,i)=><div className="popular-row" key={p.path}><span className="popular-rank">0{i+1}</span><code>{p.path}</code><strong>{p.count.toLocaleString()}</strong></div>)}{!overview?.popularPaths.length&&<Empty tr={tr}/>}</div></div></div>}
+ {tab==="users"&&<div className="content-stack"><SectionTitle title={t("User management","Kullanıcı yönetimi")} desc={t("Manage account access, roles and quotas.","Hesap erişimini, rolleri ve limitleri yönet.")} action={<button className="small-action" onClick={()=>exportCsv("kaho-users.csv",users as unknown as Record<string,unknown>[])}><ArrowDownToLine size={14}/> CSV</button>}/><SearchBox value={search} onChange={setSearch} placeholder={t("Search name or email…","İsim veya e-posta ara…")}/><div className="panel table-panel"><table><thead><tr><th>{t("ACCOUNT","HESAP")}</th><th>{t("ROLE","ROL")}</th><th>{t("KEYS","ANAHTAR")}</th><th>{t("REQUESTS","İSTEK")}</th><th>{t("STATUS","DURUM")}</th><th>{t("ACTIONS","İŞLEMLER")}</th></tr></thead><tbody>{filteredUsers.map(u=><tr key={u.id}><td><b>{u.name}</b><small className="table-subline">{u.email}</small></td><td><span className="role-tag">{u.role}</span></td><td>{u._count.apiKeys}</td><td>{u._count.requests}</td><td><span className={u.isDisabled?"status-failed":"status-success"}>{u.isDisabled?t("Disabled","Kapalı"):t("Active","Aktif")}</span></td><td><div className="admin-actions"><button className="small-action" onClick={()=>{const v=prompt(t("Daily request limit (100–1,000,000)","Günlük istek limiti (100–1.000.000)"),"1000");if(v!==null&&Number.isInteger(Number(v))&&Number(v)>=100&&Number(v)<=1000000)void updateUser(u,{dailyLimit:Number(v)});}}>{t("Quota","Limit")}</button>{u.role!=="ADMIN"&&<><button className="small-action" onClick={()=>setConfirm({title:u.isDisabled?t("Enable account?","Hesap açılsın mı?"):t("Disable account?","Hesap kapatılsın mı?"),message:u.email,run:()=>updateUser(u,{isDisabled:!u.isDisabled})})}>{u.isDisabled?t("Enable","Aç"):t("Disable","Kapat")}</button><button className="small-action" onClick={()=>setConfirm({title:t("Promote to administrator?","Yönetici yapılsın mı?"),message:u.email,run:()=>updateUser(u,{role:"ADMIN"})})}>{t("Make admin","Admin yap")}</button></>}</div></td></tr>)}</tbody></table>{!filteredUsers.length&&<Empty tr={tr}/>}</div></div>}
+ {tab==="keys"&&<div className="content-stack"><SectionTitle title={t("API key management","API anahtar yönetimi")} desc={t("Inspect, limit and revoke issued credentials. Secrets are never displayed.","Oluşturulan anahtarları incele, sınırla ve iptal et. Gizli anahtarlar gösterilmez.")} action={<button className="small-action" onClick={()=>exportCsv("kaho-api-keys.csv",keys.map(k=>({name:k.name,prefix:k.prefix,email:k.user.email,dailyLimit:k.dailyLimit,requests:k._count.requests,revoked:Boolean(k.revokedAt)})))}><ArrowDownToLine size={14}/> CSV</button>}/><SearchBox value={search} onChange={setSearch} placeholder={t("Search key, owner or prefix…","Anahtar, sahip veya prefix ara…")}/><div className="panel table-panel"><table><thead><tr><th>{t("KEY","ANAHTAR")}</th><th>{t("OWNER","SAHİP")}</th><th>{t("DAILY LIMIT","GÜNLÜK LİMİT")}</th><th>{t("REQUESTS","İSTEK")}</th><th>{t("LAST USED","SON KULLANIM")}</th><th>{t("STATUS","DURUM")}</th><th>{t("ACTION","İŞLEM")}</th></tr></thead><tbody>{filteredKeys.map(k=><tr key={k.id}><td><b>{k.name}</b><small className="table-subline mono">{k.prefix}••••••</small></td><td>{k.user.name}<small className="table-subline">{k.user.email}</small></td><td>{k.dailyLimit.toLocaleString()}</td><td>{k._count.requests}</td><td>{k.lastUsedAt?new Date(k.lastUsedAt).toLocaleString():"—"}</td><td><span className={k.revokedAt?"status-failed":"status-success"}>{k.revokedAt?t("Revoked","İptal"):t("Active","Aktif")}</span></td><td>{!k.revokedAt&&<button className="small-action danger-action" onClick={()=>setConfirm({title:t("Revoke API key?","API anahtarı iptal edilsin mi?"),message:k.name+" · "+k.prefix,run:()=>mutate("key-"+k.id,()=>api("/admin/keys/"+k.id,{method:"PATCH",body:JSON.stringify({revoked:true})}))})}>{t("Revoke","İptal et")}</button>}</td></tr>)}</tbody></table>{!filteredKeys.length&&<Empty tr={tr}/>}</div></div>}
+ {tab==="requests"&&<div className="content-stack"><SectionTitle title={t("API request logs","API istek kayıtları")} desc={t("Inspect endpoint activity, response codes and latency.","Endpoint etkinliğini, yanıt kodlarını ve gecikmeyi incele.")} action={<button className="small-action" onClick={()=>exportCsv("kaho-api-requests.csv",requests as unknown as Record<string,unknown>[])}><ArrowDownToLine size={14}/> CSV</button>}/><SearchBox value={search} onChange={setSearch} placeholder={t("Filter path, method, status or email…","Yol, metot, durum veya e-posta filtrele…")}/><div className="panel table-panel"><RequestTable rows={filteredRequests} tr={tr}/></div></div>}
+ {tab==="system"&&<div className="content-stack"><SectionTitle title={t("System health","Sistem sağlığı")} desc={t("Runtime diagnostics for this serverless function instance.","Bu sunucusuz fonksiyon örneği için çalışma zamanı tanılaması.")} action={<button className="small-action" onClick={()=>void load()}><RefreshCw size={13}/> {t("Check again","Tekrar kontrol et")}</button>}/><div className="stats-grid"><HealthCard icon={Server} label="API runtime" value={system?.api??"—"} good={system?.api==="online"}/><HealthCard icon={Database} label="PostgreSQL" value={system?.database??"—"} good={system?.database==="connected"}/><HealthCard icon={Zap} label={t("Database latency","Veritabanı gecikmesi")} value={system?.databaseLatencyMs==null?"—":system.databaseLatencyMs+" ms"} good={system?.database==="connected"}/></div><div className="panel"><div className="panel-heading"><div><h2>{t("Runtime diagnostics","Çalışma zamanı tanılaması")}</h2><p>{t("Current function instance snapshot","Mevcut fonksiyon örneği")}</p></div></div><div className="diagnostic-grid"><Diagnostic label="Node.js" value={system?.node??"—"}/><Diagnostic label={t("Heap used","Kullanılan heap")} value={system?system.memory.heapUsed+" MB":"—"}/><Diagnostic label={t("Heap total","Toplam heap")} value={system?system.memory.heapTotal+" MB":"—"}/><Diagnostic label="RSS" value={system?system.memory.rss+" MB":"—"}/><Diagnostic label={t("Checked at","Kontrol zamanı")} value={system?new Date(system.checkedAt).toLocaleString():"—"}/></div><p className="admin-footnote">{t("On Vercel, these values describe this individual function instance, not the entire deployment.","Vercel'de bu değerler tüm dağıtımı değil, bu fonksiyon örneğini temsil eder.")}</p></div></div>}
+ {tab==="security"&&<div className="content-stack"><SectionTitle title={t("Security & audit trail","Güvenlik ve denetim geçmişi")} desc={t("Review administrative actions and failed authentication attempts.","Yönetici işlemlerini ve başarısız giriş denemelerini incele.")}/><div className="panel table-panel"><table><thead><tr><th>{t("EVENT","OLAY")}</th><th>{t("ACTOR","İŞLEMİ YAPAN")}</th><th>{t("TARGET","HEDEF")}</th><th>{t("DETAIL","DETAY")}</th><th>{t("TIME","ZAMAN")}</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td><span className={a.action.includes("FAILED")||a.action.includes("BLOCKED")?"status-failed":"role-tag"}>{a.action}</span></td><td>{a.actor?.name??(a.action.startsWith("LOGIN")?"Authentication":"System")}<small className="table-subline">{a.actor?.email??"—"}</small></td><td>{a.targetType}<small className="table-subline mono">{a.targetId??"—"}</small></td><td className="audit-detail">{a.detail??"—"}</td><td>{new Date(a.createdAt).toLocaleString()}</td></tr>)}</tbody></table>{!audit.length&&<Empty tr={tr}/>}</div><div className="notice notice-info"><ShieldCheck size={16}/>{t("Passwords, session cookies and full API secrets are never stored in audit records.","Şifreler, oturum çerezleri ve tam API gizli anahtarları denetim kayıtlarında tutulmaz.")}</div></div>}
+ {tab==="announcements"&&<div className="content-stack"><SectionTitle title={t("Announcements","Duyurular")} desc={t("Publish platform notices and maintenance updates.","Platform duyuruları ve bakım bilgilendirmeleri yayınla.")}/><div className="panel"><div className="panel-heading"><div><h2>{t("Create announcement","Duyuru oluştur")}</h2><p>{t("Publish a notice for signed-in users.","Giriş yapan kullanıcılara duyuru yayınla.")}</p></div><Megaphone size={18}/></div><form className="admin-form" onSubmit={e=>{e.preventDefault();void mutate("announcement-create",async()=>{await api("/admin/announcements",{method:"POST",body:JSON.stringify({title:announcementTitle,message:announcementMessage,active:true})});setAnnouncementTitle("");setAnnouncementMessage("");});}}><label>{t("Title","Başlık")}<input value={announcementTitle} onChange={e=>setAnnouncementTitle(e.target.value)} minLength={3} maxLength={100} required/></label><label>{t("Message","Mesaj")}<textarea value={announcementMessage} onChange={e=>setAnnouncementMessage(e.target.value)} minLength={5} maxLength={2000} rows={4} required/></label><button className="button button-primary" disabled={Boolean(busy)}><Megaphone size={14}/>{t("Publish announcement","Duyuruyu yayınla")}</button></form></div><div className="content-stack">{announcements.map(a=><div className="panel announcement-row" key={a.id}><div><div className="announcement-meta"><span className={a.active?"status-success":"status-failed"}>{a.active?t("Published","Yayında"):t("Hidden","Gizli")}</span><small>{new Date(a.createdAt).toLocaleString()}</small></div><h3>{a.title}</h3><p>{a.message}</p></div><div className="admin-actions"><button className="small-action" onClick={()=>void mutate("announcement-"+a.id,()=>api("/admin/announcements/"+a.id,{method:"PATCH",body:JSON.stringify({active:!a.active})}))}>{a.active?t("Hide","Gizle"):t("Publish","Yayınla")}</button><button className="small-action danger-action" onClick={()=>setConfirm({title:t("Delete announcement?","Duyuru silinsin mi?"),message:a.title,run:()=>mutate("announcement-delete-"+a.id,()=>api("/admin/announcements/"+a.id,{method:"DELETE"}))})}>{t("Delete","Sil")}</button></div></div>)}{!announcements.length&&<div className="panel"><Empty tr={tr}/></div>}</div></div>}
+ {tab==="settings"&&<div className="content-stack"><SectionTitle title={t("Platform settings","Platform ayarları")} desc={t("Configure API-wide defaults and maintenance state.","API genel varsayılanlarını ve bakım durumunu yapılandır.")}/><div className="panel"><div className="settings-row"><div><h3>{t("Maintenance mode","Bakım modu")}</h3><p>{t("Temporarily return HTTP 503 for public API endpoints. Dashboard and admin access remain available.","Genel API endpoint'lerinde geçici olarak HTTP 503 döndürür. Dashboard ve admin erişimi açık kalır.")}</p></div><label className="toggle"><input type="checkbox" checked={settings.maintenanceMode} onChange={e=>setSettings(s=>({...s,maintenanceMode:e.target.checked}))}/><span/></label></div><div className="settings-row"><div><h3>{t("Default daily API quota","Varsayılan günlük API kotası")}</h3><p>{t("Applied to all active keys when saved.","Kaydedildiğinde tüm aktif anahtarlara uygulanır.")}</p></div><input className="quota-input" type="number" min="100" max="1000000" value={settings.defaultDailyLimit} onChange={e=>setSettings(s=>({...s,defaultDailyLimit:Number(e.target.value)}))}/></div><div className="admin-form"><button className="button button-primary" disabled={Boolean(busy)||settings.defaultDailyLimit<100||settings.defaultDailyLimit>1000000} onClick={()=>setConfirm({title:t("Apply platform settings?","Platform ayarları uygulansın mı?"),message:t("The daily quota will be updated for every active API key.","Günlük kota tüm aktif API anahtarlarına uygulanacak."),run:()=>mutate("settings",()=>api("/admin/settings",{method:"PUT",body:JSON.stringify(settings)}))})}><Check size={14}/>{t("Save settings","Ayarları kaydet")}</button></div></div><div className="notice notice-info"><AlertTriangle size={16}/>{t("Maintenance mode is cached briefly by each serverless instance; allow up to 15 seconds for all instances to reflect a change.","Bakım modu her sunucusuz örnekte kısa süre önbelleğe alınır; değişikliğin tüm örneklere yansıması 15 saniye sürebilir.")}</div></div>}
+ {tab==="playground"&&<div className="content-stack"><SectionTitle title={t("API playground","API test alanı")} desc={t("Send a request to a public endpoint using an API key. Your key stays in this browser session only.","API anahtarı kullanarak endpoint'e istek gönder. Anahtar yalnızca bu tarayıcı oturumunda kullanılır.")}/><div className="panel"><div className="admin-form"><label>{t("API key","API anahtarı")}<input type="password" value={testKey} onChange={e=>setTestKey(e.target.value)} placeholder="kaho_live_…"/></label><label>{t("Endpoint","Endpoint")}<select value={testPath} onChange={e=>setTestPath(e.target.value)}><option value="/api/v1/games">GET /api/v1/games</option><option value="/api/v1/minecraft/player/Notch">GET /api/v1/minecraft/player/Notch</option><option value="/api/v1/minecraft/uuid/Notch">GET /api/v1/minecraft/uuid/Notch</option><option value="/api/v1/minecraft/server/mc.hypixel.net">GET /api/v1/minecraft/server/:host</option></select></label><button className="button button-primary" onClick={()=>void runTest()} disabled={!testKey||Boolean(busy)}><Code2 size={14}/>{busy==="test"?t("Sending…","Gönderiliyor…"):t("Send request","İstek gönder")}</button></div></div><div className="panel"><div className="panel-heading"><div><h2>{t("Response","Yanıt")}</h2><p>{t("Raw HTTP response","Ham HTTP yanıtı")}</p></div><span className="panel-chip"><TerminalSquare size={13}/> JSON</span></div><pre className="playground-result">{testResult||t("Response will appear here after you send a request.","İstek gönderdiğinde yanıt burada görünecek.")}</pre></div><div className="notice notice-info"><ShieldCheck size={16}/>{t("Use a limited test key. The secret is sent only to your API deployment and is not stored by this page.","Limitli bir test anahtarı kullan. Gizli anahtar yalnızca API dağıtımına gönderilir ve bu sayfa tarafından saklanmaz.")}</div></div>}
+ </section></div>
+ {confirm&&<div className="confirm-backdrop" role="presentation"><div className="confirm-dialog" role="dialog" aria-modal="true"><div className="confirm-icon"><AlertTriangle size={20}/></div><h3>{confirm.title}</h3><p>{confirm.message}</p><div className="modal-actions"><button className="button button-quiet" onClick={()=>setConfirm(null)}>{t("Cancel","Vazgeç")}</button><button className="button button-primary" onClick={async()=>{const run=confirm.run;setConfirm(null);await run();}}>{t("Confirm","Onayla")}</button></div></div></div>}
+ </div>;
 }
-
-function AdminStat({ icon: Icon, label, value }: { icon: typeof Users; label: string; value: string | number }) {
-  return (
-    <article className="stat-card">
-      <div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={17} /></span></div>
-      <strong>{value}</strong>
-      <small>Platform-wide</small>
-    </article>
-  );
-}
+function Stat({icon:Icon,label,value,hint}:{icon:typeof Users;label:string;value:string|number;hint:string}){return <article className="stat-card"><div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={17}/></span></div><strong>{value}</strong><small>{hint}</small></article>}
+function SectionTitle({title,desc,action}:{title:string;desc:string;action?:ReactNode}){return <div className="admin-section-title"><div><h2>{title}</h2><p>{desc}</p></div>{action}</div>}
+function SearchBox({value,onChange,placeholder}:{value:string;onChange:(v:string)=>void;placeholder:string}){return <div className="admin-search"><Search size={16}/><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></div>}
+function Empty({tr}:{tr:boolean}){return <div className="empty-state">{tr?"Gösterilecek kayıt yok.":"No records to display."}</div>}
+function RequestTable({rows,tr}:{rows:RequestRow[];tr:boolean}){return <div className="table-wrap"><table><thead><tr><th>METHOD</th><th>ENDPOINT</th><th>{tr?"KULLANICI":"USER"}</th><th>STATUS</th><th>{tr?"SÜRE":"LATENCY"}</th><th>{tr?"TARİH":"DATE"}</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><span className="method-badge">{r.method}</span></td><td className="mono">{r.path}</td><td>{r.user?.name??r.apiKey?.name??"—"}<small className="table-subline">{r.user?.email??r.apiKey?.prefix??"API key"}</small></td><td><span className={r.statusCode<400?"status-success":"status-failed"}>{r.statusCode}</span></td><td>{r.durationMs} ms</td><td>{new Date(r.createdAt).toLocaleString()}</td></tr>)}</tbody></table>{!rows.length&&<Empty tr={tr}/>}</div>}
+function HealthCard({icon:Icon,label,value,good}:{icon:typeof Server;label:string;value:string;good:boolean}){return <div className="health-card"><span className="stat-icon"><Icon size={18}/></span><small>{label}</small><strong className={good?"status-success":"status-failed"}>{value}</strong></div>}
+function Diagnostic({label,value}:{label:string;value:string}){return <div className="diagnostic-item"><small>{label}</small><strong>{value}</strong></div>}

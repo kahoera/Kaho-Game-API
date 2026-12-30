@@ -69,9 +69,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
     const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
     if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+      try { await prisma.adminAuditLog.create({ data: { action: 'LOGIN_FAILED', targetType: 'AUTH', detail: 'Invalid credentials' } }); } catch { /* Do not block sign-in on audit failures. */ }
       return sendError(reply, 401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
     }
-    if (user.isDisabled) return sendError(reply, 403, 'ACCOUNT_DISABLED', 'This account has been disabled.');
+    if (user.isDisabled) {
+      try { await prisma.adminAuditLog.create({ data: { action: 'LOGIN_BLOCKED', targetType: 'USER', targetId: user.id, detail: 'Disabled account attempted sign-in' } }); } catch { /* Do not block sign-in on audit failures. */ }
+      return sendError(reply, 403, 'ACCOUNT_DISABLED', 'This account has been disabled.');
+    }
 
     setSession(app, reply, user);
     return { success: true, user: publicUser(user) };

@@ -32,6 +32,7 @@ declare module 'fastify' {
 
 let appInstance: FastifyInstance | null = null;
 let runtimeReady: Promise<void> | null = null;
+let maintenanceCache = { enabled: false, expiresAt: 0 };
 
 async function bootstrapAdmin(app: FastifyInstance) {
   const env = getEnv();
@@ -163,8 +164,20 @@ async function createApiApp(): Promise<FastifyInstance> {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
       const origin = request.headers.origin;
       if (origin && !allowedOrigins.has(origin)) {
-        sendError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'Request origin is not allowed.');
+        return sendError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'Request origin is not allowed.');
       }
+    }
+    if (request.url.startsWith('/api/v1/')) {
+      if (Date.now() > maintenanceCache.expiresAt) {
+        try {
+          const setting = await prisma.platformSetting.findUnique({ where: { key: 'maintenanceMode' } });
+          maintenanceCache = { enabled: setting?.value === 'true', expiresAt: Date.now() + 15_000 };
+        } catch (error) {
+          request.log.warn({ err: error }, 'Could not refresh maintenance mode cache');
+          maintenanceCache.expiresAt = Date.now() + 5_000;
+        }
+      }
+      if (maintenanceCache.enabled) return sendError(reply, 503, 'MAINTENANCE_MODE', 'The API is temporarily unavailable for scheduled maintenance.');
     }
   });
 
