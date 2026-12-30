@@ -7,17 +7,17 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>('tr');
   useEffect(() => {
-    const saved = window.localStorage.getItem('kaho-language');
+    const saved = window.localStorage.getItem('kaho-language-v2');
     if (saved === 'en' || saved === 'tr') setLanguageState(saved);
   }, []);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   const value = useMemo<LanguageContextValue>(() => ({
     language,
-    setLanguage: (next) => { setLanguageState(next); window.localStorage.setItem('kaho-language', next); },
+    setLanguage: (next) => { setLanguageState(next); window.localStorage.setItem('kaho-language-v2', next); },
     toggleLanguage: () => {
       const next = language === 'en' ? 'tr' : 'en';
       setLanguageState(next);
-      window.localStorage.setItem('kaho-language', next);
+      window.localStorage.setItem('kaho-language-v2', next);
     }
   }), [language]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

@@ -15,7 +15,7 @@ const trMessages: Record<string, string> = {
   'The API is temporarily unavailable for scheduled maintenance.': 'API planlı bakım nedeniyle geçici olarak kullanılamıyor.'
 };
 function localizeError(message: string, status: number): string {
-  if (typeof window === 'undefined' || window.localStorage.getItem('kaho-language') === 'en') return message;
+  if (typeof window === 'undefined' || window.localStorage.getItem('kaho-language-v2') === 'en') return message;
   if (trMessages[message]) return trMessages[message];
   if (status === 401) return 'Giriş bilgileri geçersiz veya oturumun sona ermiş.';
   if (status === 403) return 'Bu işlemi gerçekleştirmek için yetkin yok.';
