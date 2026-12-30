@@ -9,6 +9,7 @@ import {
   Check,
   Code2,
   Database,
+  Gamepad2,
   Github,
   Globe2,
   KeyRound,
