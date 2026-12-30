@@ -243,7 +243,7 @@ export default function DocsPage() {
 
           <div className="docs-hero-meta">
             <span><ShieldCheck size={15} /> REST API</span>
-            <span><FileJson size={15} /> JSON responses</span>
+            <span><FileJson size={15} /> {tr ? 'JSON yanıtları' : 'JSON responses'}</span>
             <span><Globe2 size={15} /> HTTPS</span>
           </div>
 
@@ -264,7 +264,7 @@ export default function DocsPage() {
         <section id="quick-start" className="docs-section docs-anchor-section">
           <div className="docs-section-heading">
             <div>
-              <span className="docs-section-index">01 / GET STARTED</span>
+              <span className="docs-section-index">{tr ? '01 / BAŞLANGIÇ' : '01 / GET STARTED'}</span>
               <h2>{tr ? "İlk isteğini gönder." : "Make your first request."}</h2>
               <p>{tr ? "Üç basit adımda API'ye bağlan." : "Connect to the API in three simple steps."}</p>
             </div>
@@ -304,7 +304,7 @@ export default function DocsPage() {
         <section id="endpoints" className="docs-section docs-anchor-section">
           <div className="docs-section-heading">
             <div>
-              <span className="docs-section-index">02 / API REFERENCE</span>
+              <span className="docs-section-index">{tr ? '02 / API REFERANSI' : '02 / API REFERENCE'}</span>
               <h2>{tr ? "Endpoint kataloğu." : "Explore the endpoints."}</h2>
               <p>{tr ? "v0.1.0 sürümünde kullanılabilen istek yolları." : "Request paths available in v0.1.0."}</p>
             </div>
@@ -335,7 +335,7 @@ export default function DocsPage() {
         <section id="responses" className="docs-section docs-anchor-section">
           <div className="docs-section-heading">
             <div>
-              <span className="docs-section-index">03 / DATA FORMAT</span>
+              <span className="docs-section-index">{tr ? '03 / VERİ FORMATI' : '03 / DATA FORMAT'}</span>
               <h2>{tr ? "Tutarlı JSON yanıtları." : "Consistent JSON responses."}</h2>
               <p>{tr ? "Başarılı bir isteğin örnek yanıt yapısı." : "An example of the response structure returned by a successful request."}</p>
             </div>
@@ -372,7 +372,7 @@ export default function DocsPage() {
         <section id="security" className="docs-section docs-anchor-section">
           <div className="docs-section-heading">
             <div>
-              <span className="docs-section-index">04 / SECURITY</span>
+              <span className="docs-section-index">{tr ? '04 / GÜVENLİK' : '04 / SECURITY'}</span>
               <h2>{tr ? "Anahtarını güvende tut." : "Keep your key secure."}</h2>
               <p>{tr ? "Kimlik bilgilerini doğru şekilde sakla ve kullan." : "Store and use your credentials safely."}</p>
             </div>

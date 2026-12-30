@@ -4,8 +4,8 @@ import './globals.css';
 import { LanguageProvider } from '@/components/providers';
 
 export const metadata: Metadata = {
-  title: 'Kaho Game API — One API. Multiple Games.',
-  description: 'An open-source multi-game API platform for developers.',
+  title: 'Kaho Game API — Oyun verisi için tek API.',
+  description: 'Geliştiriciler için açık kaynak oyun verisi API platformu.',
   icons: {
     icon: '/icon.svg',
     shortcut: '/icon.svg',
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="en"><body><LanguageProvider>{children}</LanguageProvider></body></html>;
+  return <html lang="tr"><body><LanguageProvider>{children}</LanguageProvider></body></html>;
 }

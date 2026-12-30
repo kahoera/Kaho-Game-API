@@ -9,7 +9,6 @@ import {
   Check,
   Code2,
   Database,
-  Gamepad2,
   Github,
   Globe2,
   KeyRound,
@@ -17,6 +16,7 @@ import {
   X
 } from "lucide-react";
 import { LanguageSwitch } from "@/components/language-switch";
+import { BrandMark } from "@/components/brand-mark";
 
 export default function HomePage() {
   const { language } = useLanguage();
@@ -87,7 +87,7 @@ export default function HomePage() {
     <main className="landing">
       <header className={`landing-nav ${menuOpen ? "nav-open" : ""}`}>
         <Link href="/" className="brand" onClick={closeMenu} aria-label="Kaho Game API home">
-          <span className="brand-mark"><Gamepad2 size={20} /></span>
+          <BrandMark />
           <span>KAHO<span className="brand-light">GAME</span><small>API PLATFORM</small></span>
         </Link>
 
