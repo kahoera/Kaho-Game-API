@@ -15,6 +15,7 @@ import { registerAuthRoutes } from './routes/auth.js';
 import { registerAccountRoutes } from './routes/account.js';
 import { registerAdminRoutes } from './routes/admin.js';
 import { registerPublicRoutes } from './routes/public.js';
+import { registerGameProviderRoutes } from './routes/game-providers.js';
 import type { AuthenticatedApiKey, SessionUser } from './lib/types.js';
 
 declare module 'fastify' {
@@ -218,6 +219,7 @@ async function createApiApp(): Promise<FastifyInstance> {
   await registerAccountRoutes(app);
   await registerAdminRoutes(app);
   await registerPublicRoutes(app);
+  await registerGameProviderRoutes(app);
 
   app.setNotFoundHandler((_request, reply) => {
     sendError(reply, 404, 'NOT_FOUND', 'The requested route does not exist.');

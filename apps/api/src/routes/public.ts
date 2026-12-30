@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { cacheGet, cacheSet } from '../lib/cache.js';
 import { sendError } from '../lib/errors.js';
 import { queryJavaServer, MinecraftQueryError } from '../services/minecraft.js';
+import { getGameCatalogue } from './game-providers.js';
 
 const serverQuery = z.object({
   port: z.coerce.number().int().min(1).max(65535).optional(),
@@ -12,7 +13,7 @@ const serverQuery = z.object({
 export async function registerPublicRoutes(app: FastifyInstance) {
   app.get('/api/v1/games', { schema: { tags: ['Games'], summary: 'List available game providers', security: [{ bearerAuth: [] }] }, preHandler: app.authenticateApiKey }, async () => ({
     success: true,
-    data: [{ id: 'minecraft', name: 'Minecraft', editions: ['Java'], features: ['server-status', 'player-profile', 'uuid-lookup'], status: 'available' }]
+    data: getGameCatalogue()
   }));
 
   app.get('/api/v1/minecraft/server/:host', { schema: { tags: ['Minecraft'], summary: 'Query a Minecraft Java server', security: [{ bearerAuth: [] }] }, preHandler: app.authenticateApiKey }, async (request, reply) => {

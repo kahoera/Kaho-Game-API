@@ -2,7 +2,7 @@
 
 > **One API. Multiple Games.** An open-source, bilingual game-data API platform with a developer dashboard, API keys, usage analytics and an admin panel.
 
-Kaho Game API currently provides Minecraft Java server status and Mojang player profile lookups. Steam, CS2, Valorant and Bedrock are planned providers, not available endpoints in v0.1.0.
+Kaho Game API includes Minecraft Java, public Dota 2, Warframe Market, Roblox public profiles and Fortnite island analytics. Steam, League of Legends, VALORANT public endpoints, FACEIT CS2 profiles, PUBG and Destiny 2 have provider routes that activate when their server-side credentials are configured. VALORANT personal match data still requires Riot production approval and Riot Sign On (RSO) player opt-in.
 
 ## Features
 
@@ -10,6 +10,16 @@ Kaho Game API currently provides Minecraft Java server status and Mojang player 
 - API key creation, one-time secret display, revocation and daily quotas.
 - Minecraft Java server status using the native status protocol (including SRV discovery).
 - Mojang player profile and UUID lookup.
+- Dota 2 player profiles and recent matches through OpenDota.
+- Warframe item catalogue and visible market orders through Warframe Market.
+- Roblox public user profiles, username lookup and avatar thumbnails.
+- Fortnite island details and public engagement metrics.
+- Steam profile summaries and owned games (requires `STEAM_API_KEY`).
+- League of Legends account, summoner, ranked entries and recent match IDs (requires `RIOT_API_KEY`).
+- VALORANT platform status and content catalogue (requires `RIOT_API_KEY`; personal player data requires Riot RSO approval).
+- FACEIT CS2 player profile lookup (requires `FACEIT_API_KEY`).
+- PUBG player and match resources (requires `PUBG_API_KEY`).
+- Destiny 2 Bungie-name lookup and public profile components (requires `BUNGIE_API_KEY`).
 - PostgreSQL persistence, request history and usage analytics.
 - Admin bootstrap through environment variables and admin user management.
 - English / Turkish dashboard and OpenAPI UI at `/reference`.
@@ -40,6 +50,11 @@ If you manually override commands in the Vercel dashboard, use these exact value
 | `WEB_ORIGIN` | Recommended | Canonical site origin, e.g. `https://kahogameapi.vercel.app`. The current Vercel deployment URL is also allowed. |
 | `ADMIN_EMAIL` | Optional | Initial administrator email. |
 | `ADMIN_PASSWORD` | Optional | Initial administrator password (at least 12 characters); set together with `ADMIN_EMAIL`. |
+| `STEAM_API_KEY` | Optional | Steam Web API key for profile summaries and owned-game lists. |
+| `RIOT_API_KEY` | Optional | Riot Games API key for League of Legends and VALORANT public endpoints. |
+| `FACEIT_API_KEY` | Optional | FACEIT Data API key for FACEIT CS2 player profiles. |
+| `PUBG_API_KEY` | Optional | PUBG Developer API key for player and match resources. |
+| `BUNGIE_API_KEY` | Optional | Bungie API key for Destiny 2 public profile lookups. |
 | `COOKIE_NAME` | Optional | Defaults to `kaho_session`. |
 | `REDIS_URL` | Optional | Redis TLS URL. If omitted, a small per-instance memory cache is used. |
 
@@ -80,6 +95,22 @@ Authorization: Bearer kaho_live_YOUR_SECRET
 | GET | `/minecraft/server/:host` | Minecraft Java server status |
 | GET | `/minecraft/player/:username` | Mojang player profile |
 | GET | `/minecraft/uuid/:username` | Player UUID |
+| GET | `/steam/player/:steamId` | Steam profile summary (Steam key and public profile required) |
+| GET | `/steam/player/:steamId/games` | Owned Steam games (Steam key; library privacy applies) |
+| GET | `/dota2/player/:accountId` | Dota 2 public profile and recent matches (OpenDota) |
+| GET | `/warframe/items` | Warframe item catalogue |
+| GET | `/warframe/item/:slug/orders` | Warframe Market orders |
+| GET | `/roblox/user/:userId` | Roblox public user profile and avatar |
+| GET | `/roblox/username/:username` | Roblox username lookup |
+| GET | `/fortnite/island/:code` | Fortnite island details |
+| GET | `/fortnite/island/:code/metrics` | Fortnite island engagement metrics |
+| GET | `/lol/player/:gameName/:tagLine` | LoL account, summoner, rank and recent match IDs (Riot key) |
+| GET | `/valorant/status/:region` | VALORANT platform status (Riot key) |
+| GET | `/valorant/content` | VALORANT content catalogue (Riot key) |
+| GET | `/cs2/player/:nickname` | FACEIT CS2 player profile (FACEIT key) |
+| GET | `/pubg/player/:nickname` | PUBG player record and recent match IDs (PUBG key) |
+| GET | `/pubg/match/:platform/:matchId` | PUBG match details (PUBG key) |
+| GET | `/destiny2/player/:displayName/:displayNameCode` | Destiny 2 public player profile (Bungie key) |
 
 Example:
 
@@ -127,9 +158,10 @@ Copy `.env.example` to `.env`, set strong secrets and `POSTGRES_PASSWORD`, then 
 - [x] Daily quota and usage analytics
 - [x] Minecraft Java status and Mojang profile lookup
 - [x] Bilingual dashboard, admin panel and OpenAPI docs
+- [ ] VALORANT personal match history (Riot production approval and RSO player opt-in required)
+- [ ] Steam achievements and additional player data
+- [ ] CS2 Valve Premier data (separate from FACEIT data)
 - [ ] Minecraft Bedrock
-- [ ] Steam and Counter-Strike 2
-- [ ] Additional game providers
 
 ## License
 

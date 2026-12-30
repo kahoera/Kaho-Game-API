@@ -155,26 +155,26 @@ export default function DocsPage() {
   ];
 
   const endpoints = [
-    {
-      path: "/games",
-      title: tr ? "Oyun sağlayıcıları" : "Game providers",
-      desc: tr ? "Platformda kullanılabilir oyun sağlayıcılarını listeler." : "Lists the game providers currently available on the platform."
-    },
-    {
-      path: "/minecraft/server/:host",
-      title: tr ? "Minecraft sunucu durumu" : "Minecraft server status",
-      desc: tr ? "Java sunucusunun çevrimiçi durumunu, oyuncu sayısını ve gecikmesini getirir." : "Returns Java server availability, player counts and latency."
-    },
-    {
-      path: "/minecraft/player/:username",
-      title: tr ? "Oyuncu profili" : "Player profile",
-      desc: tr ? "Kullanıcı adına göre Mojang oyuncu profilini getirir." : "Fetches a Mojang player profile by username."
-    },
-    {
-      path: "/minecraft/uuid/:username",
-      title: tr ? "Oyuncu UUID" : "Player UUID",
-      desc: tr ? "Oyuncunun UUID ve güncel kullanıcı adını döndürür." : "Returns the player's UUID and current username."
-    }
+    { path: "/games", title: tr ? "Oyun sağlayıcıları" : "Game providers", desc: tr ? "Bağlantısı etkin ve yapılandırma bekleyen oyunları listeler." : "Lists connected providers and integrations awaiting credentials." },
+    { path: "/minecraft/server/:host", title: tr ? "Minecraft sunucu durumu" : "Minecraft server status", desc: tr ? "Java sunucusunun çevrimiçi durumunu, oyuncu sayısını ve gecikmesini getirir." : "Returns Java server availability, player counts and latency." },
+    { path: "/minecraft/player/:username", title: tr ? "Minecraft oyuncu profili" : "Minecraft player profile", desc: tr ? "Kullanıcı adına göre Mojang oyuncu profilini getirir." : "Fetches a Mojang player profile by username." },
+    { path: "/minecraft/uuid/:username", title: tr ? "Minecraft oyuncu UUID" : "Minecraft player UUID", desc: tr ? "Oyuncunun UUID ve güncel kullanıcı adını döndürür." : "Returns the player's UUID and current username." },
+    { path: "/dota2/player/:accountId", title: tr ? "Dota 2 oyuncu profili" : "Dota 2 player profile", desc: tr ? "OpenDota üzerinden herkese açık profil ve son maçları getirir." : "Returns public profile and recent matches through OpenDota." },
+    { path: "/warframe/items", title: tr ? "Warframe eşya kataloğu" : "Warframe item catalogue", desc: tr ? "Warframe Market eşya kataloğunu listeler." : "Lists the Warframe Market item catalogue." },
+    { path: "/warframe/item/:slug/orders", title: tr ? "Warframe pazar emirleri" : "Warframe market orders", desc: tr ? "Bir eşyanın görünür satış emirlerini ve en iyi emirlerini getirir." : "Returns visible and top market orders for an item." },
+    { path: "/roblox/user/:userId", title: tr ? "Roblox kullanıcı profili" : "Roblox user profile", desc: tr ? "Herkese açık profili ve avatar küçük resmini getirir." : "Returns a public user profile and avatar thumbnail." },
+    { path: "/roblox/username/:username", title: tr ? "Roblox kullanıcı adı arama" : "Roblox username lookup", desc: tr ? "Kullanıcı adını Roblox kullanıcı kaydına dönüştürür." : "Resolves a Roblox username to its user record." },
+    { path: "/fortnite/island/:code", title: tr ? "Fortnite ada bilgisi" : "Fortnite island details", desc: tr ? "Epic'in herkese açık ada verilerini getirir." : "Returns public island data from Epic." },
+    { path: "/fortnite/island/:code/metrics", title: tr ? "Fortnite ada metrikleri" : "Fortnite island metrics", desc: tr ? "Yayınlanmış ada etkileşim metriklerini getirir; oyuncu profili değildir." : "Returns published island engagement metrics, not player profiles." },
+    { path: "/steam/player/:steamId", title: tr ? "Steam oyuncu profili" : "Steam player profile", desc: tr ? "SteamID64 ile herkese açık profil özetini getirir. Steam API anahtarı gerekir." : "Fetches a public profile summary by SteamID64. Requires a Steam API key." },
+    { path: "/steam/player/:steamId/games", title: tr ? "Steam oyun kütüphanesi" : "Steam owned games", desc: tr ? "Oyuncunun görünür oyun kütüphanesini getirir. Gizlilik ayarları geçerlidir." : "Fetches the visible game library. Steam privacy settings apply." },
+    { path: "/lol/player/:gameName/:tagLine", title: "League of Legends", desc: tr ? "Riot ID ile profil, sıralama ve son maç kimliklerini getirir." : "Returns profile, ranked entries and recent match IDs by Riot ID." },
+    { path: "/valorant/status/:region", title: "VALORANT status", desc: tr ? "Bölgeye göre Riot'un yayınladığı hizmet durumunu getirir." : "Returns Riot's published service status for a region." },
+    { path: "/valorant/content", title: "VALORANT content", desc: tr ? "Ajan, harita ve oyun içeriği kataloğunu getirir." : "Returns the published agent, map and game-content catalogue." },
+    { path: "/cs2/player/:nickname", title: "Counter-Strike 2 (FACEIT)", desc: tr ? "FACEIT hesabının oyuncu profilini getirir; Valve Premier verisi değildir." : "Returns a FACEIT player profile, not Valve Premier data." },
+    { path: "/pubg/player/:nickname", title: "PUBG player", desc: tr ? "Seçilen platformda oyuncu ve son maç referanslarını getirir." : "Returns player data and recent match references for a platform shard." },
+    { path: "/pubg/match/:platform/:matchId", title: "PUBG match", desc: tr ? "Platform ve maç kimliğiyle maç verisini getirir." : "Returns match resource data by platform and match ID." },
+    { path: "/destiny2/player/:displayName/:displayNameCode", title: "Destiny 2", desc: tr ? "Bungie adı üzerinden oyuncuyu bulur ve herkese açık profilini getirir." : "Finds a player by Bungie name and returns public profile components." }
   ];
 
   const responseExample = JSON.stringify({

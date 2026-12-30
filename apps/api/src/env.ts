@@ -14,7 +14,12 @@ const schema = z.object({
   WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
   COOKIE_NAME: z.string().default('kaho_session'),
   ADMIN_EMAIL: z.string().email().optional().or(z.literal('')),
-  ADMIN_PASSWORD: z.string().min(12).optional().or(z.literal(''))
+  ADMIN_PASSWORD: z.string().min(12).optional().or(z.literal('')),
+  STEAM_API_KEY: z.string().optional().or(z.literal('')),
+  RIOT_API_KEY: z.string().optional().or(z.literal('')),
+  FACEIT_API_KEY: z.string().optional().or(z.literal('')),
+  PUBG_API_KEY: z.string().optional().or(z.literal('')),
+  BUNGIE_API_KEY: z.string().optional().or(z.literal(''))
 });
 
 export type AppEnv = z.infer<typeof schema>;
